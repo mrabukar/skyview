@@ -122,6 +122,7 @@ export function ExpenseModal({
   isCreatingCategory = false,
 }: Props) {
   const isEdit = mode === "edit";
+  const dateLocked = isEdit && expense?.category?.name === "Salaries";
   const today = useMemo(() => todayYmd(), []);
   const [form, setForm] = useState<ExpenseFormValues>(() =>
     initialForm(expense, defaultDate),
@@ -257,7 +258,14 @@ export function ExpenseModal({
                   max={today}
                   value={form.expenseDate}
                   onChange={(e) => set("expenseDate", e.target.value)}
+                  disabled={dateLocked}
                 />
+                {dateLocked ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Set by Payroll. To change it, delete this expense and pay
+                    again from Payroll.
+                  </p>
+                ) : null}
               </FormField>
 
               <FormField label="Notes">

@@ -239,6 +239,20 @@ export class ExpensesService {
     if (dto.expenseDate !== undefined) {
       nextDate = extractCalendarDate(dto.expenseDate);
       this.assertNotFuture(nextDate);
+
+      // Payroll books a salary in the month it was paid for. Moving its date
+      // would shift it into another month on the dashboard.
+      if (nextDate !== existing.expenseDate.toISOString().slice(0, 10)) {
+        const linkedPayment = await this.prisma.salaryPayment.findFirst({
+          where: { expenseId: id },
+          select: { id: true },
+        });
+        if (linkedPayment) {
+          throw new BadRequestException(
+            "The date of a salary payment is set by Payroll and cannot be changed. Delete this expense to reverse the payment, then pay again from Payroll.",
+          );
+        }
+      }
     }
 
     const organizationId = requireOrganizationId(user);
